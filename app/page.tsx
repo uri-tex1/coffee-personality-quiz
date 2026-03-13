@@ -1,65 +1,244 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 
+type Personality = "bold" | "cozy" | "sweet" | "zen";
+
+interface Answer {
+  text: string;
+  emoji: string;
+  personality: Personality;
+}
+
+interface Question {
+  question: string;
+  answers: Answer[];
+}
+
+const questions: Question[] = [
+  {
+    question: "Pick a Hogwarts house",
+    answers: [
+      { emoji: "🦁", text: "Gryffindor — brave and bold", personality: "bold" },
+      { emoji: "🦡", text: "Hufflepuff — loyal and cozy", personality: "cozy" },
+      { emoji: "🦅", text: "Ravenclaw — creative and curious", personality: "sweet" },
+      { emoji: "🐍", text: "Slytherin — refined and precise", personality: "zen" },
+    ],
+  },
+  {
+    question: "Pick a Netflix binge",
+    answers: [
+      { emoji: "🗡️", text: "Squid Game — high stakes, high intensity", personality: "bold" },
+      { emoji: "🧶", text: "Gilmore Girls — comfort and charm", personality: "cozy" },
+      { emoji: "🍰", text: "The Great British Bake Off — sweet and delightful", personality: "sweet" },
+      { emoji: "🧘", text: "Headspace Guide to Meditation — calm and focused", personality: "zen" },
+    ],
+  },
+  {
+    question: "Pick a superpower",
+    answers: [
+      { emoji: "🔥", text: "Super strength — unstoppable force", personality: "bold" },
+      { emoji: "🛡️", text: "Time travel — relive the best moments", personality: "cozy" },
+      { emoji: "✨", text: "Shapeshifting — endless possibilities", personality: "sweet" },
+      { emoji: "👁️", text: "Telepathy — quiet understanding", personality: "zen" },
+    ],
+  },
+  {
+    question: "Pick a vacation",
+    answers: [
+      { emoji: "🏔️", text: "Skydiving in New Zealand", personality: "bold" },
+      { emoji: "🏡", text: "Cabin in the mountains with a fireplace", personality: "cozy" },
+      { emoji: "🎢", text: "Disney World with all the snacks", personality: "sweet" },
+      { emoji: "🏖️", text: "Silent retreat on a tropical island", personality: "zen" },
+    ],
+  },
+  {
+    question: "Pick a fictional character to grab coffee with",
+    answers: [
+      { emoji: "⚔️", text: "Indiana Jones — adventure awaits", personality: "bold" },
+      { emoji: "📖", text: "Samwise Gamgee — the loyal friend", personality: "cozy" },
+      { emoji: "🍫", text: "Willy Wonka — pure imagination", personality: "sweet" },
+      { emoji: "🧙", text: "Gandalf — wise and mysterious", personality: "zen" },
+    ],
+  },
+];
+
+const personalities: Record<
+  Personality,
+  { name: string; coffee: string; tagline: string; image: string }
+> = {
+  bold: {
+    name: "Bold Adventurer",
+    coffee: "Double Espresso",
+    tagline: "You live for intensity",
+    image: "/bold-adventurer.jpg",
+  },
+  cozy: {
+    name: "Cozy Classic",
+    coffee: "Medium Roast Drip",
+    tagline: "Comfort in every cup",
+    image: "/cozy-classic.jpg",
+  },
+  sweet: {
+    name: "Sweet Enthusiast",
+    coffee: "Caramel Latte",
+    tagline: "Life's too short for bitter",
+    image: "/sweet-enthusiast.jpg",
+  },
+  zen: {
+    name: "Zen Minimalist",
+    coffee: "Black Coffee, Single Origin",
+    tagline: "Simple. Clean. Perfect.",
+    image: "/zen-minimalist.jpg",
+  },
+};
+
+function getResult(answers: Personality[]): Personality {
+  const counts: Record<Personality, number> = { bold: 0, cozy: 0, sweet: 0, zen: 0 };
+  let winner: Personality = answers[0];
+  let maxCount = 0;
+
+  for (const a of answers) {
+    counts[a]++;
+    if (counts[a] > maxCount) {
+      maxCount = counts[a];
+      winner = a;
+    }
+  }
+
+  return winner;
+}
+
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+  const [screen, setScreen] = useState<"welcome" | "quiz" | "result">("welcome");
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [answers, setAnswers] = useState<Personality[]>([]);
+
+  function handleStart() {
+    setScreen("quiz");
+    setCurrentQuestion(0);
+    setAnswers([]);
+  }
+
+  function handleAnswer(personality: Personality) {
+    const newAnswers = [...answers, personality];
+    setAnswers(newAnswers);
+
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      setScreen("result");
+    }
+  }
+
+  function handleRetake() {
+    setScreen("welcome");
+    setCurrentQuestion(0);
+    setAnswers([]);
+  }
+
+  // Welcome Screen
+  if (screen === "welcome") {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-md w-full text-center">
+          <h1 className="font-serif text-4xl font-bold mb-4">
+            What&apos;s Your Coffee Personality?
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg mb-8 text-foreground/70">
+            Answer 5 fun questions and discover the brew that matches your vibe.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={handleStart}
+            className="bg-accent text-white font-semibold text-lg px-8 py-3 rounded-full hover:bg-accent-hover transition-colors cursor-pointer"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Start Quiz
+          </button>
         </div>
-      </main>
+      </div>
+    );
+  }
+
+  // Quiz Screen
+  if (screen === "quiz") {
+    const q = questions[currentQuestion];
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <div className="max-w-lg w-full">
+          <p className="text-center text-sm text-foreground/50 mb-2">
+            Question {currentQuestion + 1} of {questions.length}
+          </p>
+
+          {/* Progress dots */}
+          <div className="flex justify-center gap-2 mb-8">
+            {questions.map((_, i) => (
+              <div
+                key={i}
+                className={`w-3 h-3 rounded-full transition-colors ${
+                  i < currentQuestion
+                    ? "bg-accent"
+                    : i === currentQuestion
+                      ? "bg-accent"
+                      : "bg-card-border"
+                }`}
+              />
+            ))}
+          </div>
+
+          <h2 className="font-serif text-2xl font-bold text-center mb-6">
+            {q.question}
+          </h2>
+
+          <div className="flex flex-col gap-3">
+            {q.answers.map((a, i) => (
+              <button
+                key={i}
+                onClick={() => handleAnswer(a.personality)}
+                className="bg-card-bg border border-card-border rounded-xl px-5 py-4 text-left text-lg hover:bg-accent-light hover:border-accent transition-colors shadow-sm cursor-pointer"
+              >
+                <span className="mr-3">{a.emoji}</span>
+                {a.text}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Result Screen
+  const result = personalities[getResult(answers)];
+  return (
+    <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="max-w-md w-full text-center">
+        <h2 className="font-serif text-3xl font-bold mb-2">You&apos;re a</h2>
+        <h1 className="font-serif text-4xl font-bold text-accent mb-4">
+          {result.name}!
+        </h1>
+
+        <div className="rounded-2xl overflow-hidden border border-card-border shadow-md mb-6">
+          <Image
+            src={result.image}
+            alt={result.name}
+            width={480}
+            height={320}
+            className="w-full h-56 object-cover"
+          />
+        </div>
+
+        <p className="text-xl font-semibold mb-1">Your coffee: {result.coffee}</p>
+        <p className="text-foreground/60 text-lg italic mb-8">
+          &ldquo;{result.tagline}&rdquo;
+        </p>
+
+        <button
+          onClick={handleRetake}
+          className="bg-accent text-white font-semibold text-lg px-8 py-3 rounded-full hover:bg-accent-hover transition-colors cursor-pointer"
+        >
+          Retake Quiz
+        </button>
+      </div>
     </div>
   );
 }
